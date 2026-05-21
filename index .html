@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolu Compras - Catálogo Online</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --primary: #fbc02d;
+            --primary-dark: #f9a825;
+            --dark: #212121;
+            --light: #f5f5f5;
+            --white: #ffffff;
+            --grey: #757575;
+            --accent-electronica: #29b6f6;
+            --accent-belleza: #ec407a;
+            --accent-hogar: #66bb6a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        header {
+            background-color: var(--dark);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto 15px auto;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .nav-categories {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn-category {
+            background: transparent;
+            color: var(--white);
+            border: 2px solid var(--primary);
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-category.active, .btn-category:hover {
+            background-color: var(--primary);
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            order: 1;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background-color: #fafafa;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .product-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            min-height: 38px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        
+        .text-electronica { color: var(--accent-electronica); }
+        .text-belleza { color: var(--accent-belleza); }
+        .text-hogar { color: var(--accent-hogar); }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-top: auto;
+            margin-bottom: 10px;
+        }
+
+        .btn-add {
+            background-color: var(--dark);
+            color: var(--white);
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .cart-sidebar {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            height: fit-content;
+            order: 2;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                display: grid;
+                grid-template-columns: 3fr 1fr;
+            }
+            .products-grid {
+                order: 1;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            .cart-sidebar {
+                order: 2;
+                position: sticky;
+                top: 180px;
+            }
+            .product-img {
+                height: 180px;
+            }
+        }
+
+        .cart-title {
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-items {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light);
+            font-size: 0.9rem;
+        }
+
+        .cart-item-remove {
+            color: #e53935;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-top: 10px;
+            border-top: 2px solid var(--light);
+        }
+
+        .btn-whatsapp {
+            width: 100%;
+            background-color: #25D366;
+            color: var(--white);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        footer {
+            background-color: var(--dark);
+            color: var(--grey);
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BOLU COMPRAS</h1>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="¿Qué estás buscando? Ej: cargador, secador...">
+        </div>
+        <div class="nav-categories">
+            <button class="btn-category active" id="btn-todos">Todos</button>
+            <button class="btn-category" id="btn-electronica">Electrónica</button>
+            <button class="btn-category" id="btn-belleza">Beauty</button>
+            <button class="btn-category" id="btn-hogar">Hogar</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <main class="products-grid" id="products-container"></main>
+
+        <aside class="cart-sidebar">
+            <div class="cart-title">
+                <span>Tu Pedido</span>
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="cart-items" id="cart-items-container">
+                <p style="color: var(--grey); text-align: center; padding: 20px 0;">El carrito está vacío</p>
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total-value">$0</span>
+            </div>
+            <button class="btn-whatsapp" id="whatsapp-btn">
+                <i class="fab fa-whatsapp"></i> Enviar Pedido
+            </button>
+        </aside>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 BOLU COMPRAS. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Catálogo completo y limpio, ordenado y estructurado con la nueva tanda de imágenes
+        const products = [
+            { name: "Humificador ultrasónico", price: 18000, category: "hogar", image: "https://i.postimg.cc/hPcP5LH6/IMG-20260505-WA0051.jpg" },
+            { name: "Kit de brochas", price: 6000, category: "belleza", image: "https://i.postimg.cc/sg8zs7NM/Screenshot-20260519-145345-2.jpg" },
+            { name: "Sarten multifuncion (Opción 1)", price: 30000, category: "hogar", image: "https://i.postimg.cc/9f3kLpkP/IMG-20260519-WA0068.jpg" },
+            { name: "Sartén multifunción (Opción 2)", price: 30000, category: "hogar", image: "https://i.postimg.cc/XNHxVn8N/Screenshot-20260520-155012-582.png" },
+            { name: "Guirnalda para exterior 10.2m", price: 50000, category: "hogar", image: "https://i.postimg.cc/7hWNXNh8/Screenshot-20260520-154321-2.jpg" },
+            { name: "Espejo mirror", price: 18000, category: "belleza", image: "https://i.postimg.cc/DwQQKP0k/Screenshot-20260520-150541-784.png" },
+            { name: "Secaplatos (Opción Premium)", price: 94000, category: "hogar", image: "https://i.postimg.cc/7LsmpntY/IMG-20260519-WA0074.jpg" },
+            { name: "Gorra AFA", price: 15000, category: "hogar", image: "https://i.postimg.cc/NM27ZqrC/Screenshot-20260518-150816-346.png" },
+            { name: "Set de tuppers x3", price: 16000, category: "hogar", image: "https://i.postimg.cc/x15LpGt5/Screenshot-20260518-233115-743.png" },
+            { name: "Mochila de viaje carry on", price: 45000, category: "hogar", image: "https://i.postimg.cc/Gt5jzj2W/Screenshot-20260520-160945-779.png" },
+            { name: "Encendedor con linterna", price: 4800, category: "hogar", image: "https://i.postimg.cc/Hx7X08KR/IMG-20260519-WA0058.jpg" },
+            { name: "AKG cable Jack", price: 6500, category: "electronica", image: "https://i.postimg.cc/h4Mgjfyr/Screenshot-20260507-010019-620.png" },
+            { name: "Humificador Titanic", price: 65000, category: "hogar", image: "https://i.postimg.cc/D0ptc4R3/IMG-20260505-WA0049.jpg" },
+            { name: "Tira de 10 focos para vanity", price: 21000, category: "hogar", image: "https://i.postimg.cc/bNGMhJKG/IMG-20260519-WA0059.jpg" },
+            { name: "Set 2 relojes+7 mallas", price: 68000, category: "electronica", image: "https://i.postimg.cc/Dz7B8yYQ/IMG-20260519-WA0073.jpg" },
+            { name: "Set herramientas 172pcs", price: 203000, category: "hogar", image: "https://i.postimg.cc/Dfj527g8/Screenshot-20260520-154931-762.png" },
+            { name: "Set de herramientas 85pcs", price: 226000, category: "hogar", image: "https://i.postimg.cc/Dfj527gJ/Screenshot-20260520-154848-936.png" },
+            { name: "Aceitero de 100ml", price: 4000, category: "hogar", image: "https://i.postimg.cc/tJG5GqP5/IMG-20260519-WA0072.jpg" },
+            { name: "Secaplatos", price: 35000, category: "hogar", image: "https://i.postimg.cc/W3gGnByB/IMG-20260519-WA0070.jpg" },
+            { name: "Set de pela papa+ cuchillo+destapador", price: 9000, category: "hogar", image: "https://i.postimg.cc/4x0pT4R4/IMG-20260519-WA0069.jpg" }
+        ];
+
+        let cart = [];
+        let currentCategory = 'todos';
+        let searchQuery = '';
+
+        const productsContainer = document.getElementById('products-container');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartTotalValue = document.getElementById('cart-total-value');
+        const searchInput = document.getElementById('search-input');
+
+        function displayProducts() {
+            productsContainer.innerHTML = '';
+            
+            const filtered = products.filter(p => {
+                const matchesCategory = currentCategory === 'todos' || p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if(filtered.length === 0) {
+                productsContainer.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color: var(--grey); padding: 40px 0;">No se encontraron productos.</p>`;
+                return;
+            }
+
+            filtered.forEach((product) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let categoryLabel = 'Hogar';
+                if(product.category === 'belleza') categoryLabel = 'Beauty';
+                if(product.category === 'electronica') categoryLabel = 'Electrónica';
+
+                card.innerHTML = `
+                    <div class="product-img">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category text-${product.category}">${categoryLabel}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">$${product.price.toLocaleString('es-AR')}</div>
+                        <button class="btn-add" onclick="addToCart('${product.name}', ${product.price})">
+                            <i class="fas fa-plus"></i> Agregar
+                        </button>
+                    </div>
+                `;
+                productsContainer.appendChild(card);
+            });
+            
+            const tieneElectronica = products.some(p => p.category === 'electronica');
+            document.getElementById('btn-electronica').style.display = tieneElectronica ? 'inline-block' : 'none';
+        }
+
+        function filterCategory(category, buttonId) {
+            currentCategory = category;
+            document.querySelectorAll('.btn-category').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(buttonId).classList.add('active');
+            displayProducts();
+        }
+
+        document.getElementById('btn-todos').addEventListener('click', () => filterCategory('todos', 'btn-todos'));
+        document.getElementById('btn-electronica').addEventListener('click', () => filterCategory('electronica', 'btn-electronica'));
+        document.getElementById('btn-belleza').addEventListener('click', () => filterCategory('belleza', 'btn-belleza'));
+        document.getElementById('btn-hogar').addEventListener('click', () => filterCategory('hogar', 'btn-hogar'));
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            displayProducts();
+        });
+
+        window.addToCart = function(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if(existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            updateCart();
+        }
+
+        window.removeFromCart = function(name) {
+            cart = cart.filter(item => item.name !== name);
+            updateCart();
+        }
+
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            if(cart.length === 0) {
+                cartItemsContainer.innerHTML = `<p style="color: var(--grey); text-align: center; padding: 20px 0;">El carrito está vacío</p>`;
+                cartTotalValue.innerText = '$0';
+                return;
+            }
+
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-details">
+                        <strong>${item.name}</strong><br>
+                        ${item.quantity}x - $${item.price.toLocaleString('es-AR')}
+                    </div>
+                    <button class="cart-item-remove" onclick="removeFromCart('${item.name}')">
+                        <i class="fas fa-trash-can"></i>
+                    </button>
+                `;
+                cartItemsContainer.appendChild(div);
+            });
+
+            cartTotalValue.innerText = `$${total.toLocaleString('es-AR')}`;
+        }
+
+        document.getElementById('whatsapp-btn').addEventListener('click', () => {
+            if(cart.length === 0) {
+                alert('¡Tu carrito está vacío! Agrega algunos productos primero.');
+                return;
+            }
+
+            const tuTelefono = "5493825573033"; 
+
+            let mensaje = `🛍️ *NUEVO PEDIDO - BOLU COMPRAS*\n\n`;
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                mensaje += `• ${item.quantity}x ${item.name} ($${subtotal.toLocaleString('es-AR')})\n`;
+                total += subtotal;
+            });
+
+            mensaje += `\n💵 *Total a Pagar:* $${total.toLocaleString('es-AR')}\n\n`;
+            mensaje += `¿Me confirmarías disponibilidad? ¡Muchas gracias!`;
+
+            window.open(`https://wa.me/${tuTelefono}?text=${encodeURIComponent(mensaje)}`, '_blank');
+        });
+
+        displayProducts();
+    </script>
+</body>
+</html>
